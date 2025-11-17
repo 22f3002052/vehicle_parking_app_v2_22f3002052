@@ -1,76 +1,64 @@
-from flask_sqlalchemy import SQLAlchemy
-from werkzeug.security import generate_password_hash, check_password_hash
+from extensions import db
 from datetime import datetime, timezone
+from flask_security.core import UserMixin, RoleMixin
 
-db = SQLAlchemy()
 
-
-class Admin(db.Model):
-    __tablename__ = "admin"
+class BaseModel(db.Model):
+    __abstract__ = True
 
     id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(80), unique=True, nullable=False)
-    password_hash = db.Column(db.String(200), nullable=False)
-
-    def __init__(self, username, password=None):
-        self.username = username
-        if password:
-            self.set_password(password)
-
-    def set_password(self, password):
-        self.password_hash = generate_password_hash(password)
-
-    def check_password(self, password):
-        return check_password_hash(self.password_hash, password)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    upadated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    on_update = lambda: datetime.now(timezone.utc)
 
 
-class User(db.Model):
+class User(BaseModel, UserMixin):
     __tablename__ = "user"
 
-    id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(80), unique=True, nullable=False)
-    password_hash = db.Column(db.String(200), nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
-    fullname = db.Column(db.String(100), nullable=False)
-    address = db.Column(db.String(200))
-    pincode = db.Column(db.String(10))
+    name = db.Column(db.String, nullable=False)
+    email = db.Column(db.String, nullable=False, unique=True)
+    password = db.Column(db.String, nullable=False, unique=True)
 
-    reservations = db.relationship("Reservation", backref="user", lazy=True)
-    logs = db.relationship("ParkingLog", backref="user", lazy=True)
+    reservations = db.relationship("Reservations", backref="user", lazy=True)
 
-    def set_password(self, password):
-        self.password_hash = generate_password_hash(password)
-
-    def check_password(self, password):
-        return check_password_hash(self.password_hash, password)
+    fs_uniquifier = db.Column(db.String, unique=True, nullable=False)
+    active = db.Column(db.Boolean, default=True)
+    roles = db.relationship("Role", backref="bearers", secondary="user_roles")
 
 
-class ParkingLot(db.Model):
+class Role(BaseModel, RoleMixin):
+    name = db.Column(db.String, unique=True, nullable=False)
+    description = db.Column(db.String, nullable=False)
+
+
+class UserRoles(BaseModel):
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"))
+    role_id = db.Column(db.Integer, db.ForeignKey("role.id"))
+
+
+class ParkingLot(BaseModel):
     __tablename__ = "parking_lot"
 
-    id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
-    price = db.Column(db.Float, nullable=False)
+    price = db.Column(db.Numeric(10, 2), nullable=False)
     address = db.Column(db.String(200))
     pincode = db.Column(db.String(10))
+    max_spots = db.Column(db.Integer, nullable=False)
 
-    spots = db.relationship("ParkingSpot", backref="lot", lazy=True)
+    parking_spots = db.relationship("ParkingSpot", backref="parking_lot", lazy=True, cascade="all, delete-orphan")
 
 
-class ParkingSpot(db.Model):
+class ParkingSpot(BaseModel):
     __tablename__ = "parking_spot"
 
-    id = db.Column(db.Integer, primary_key=True)
+    spot_number = db.Column(db.Integer, nullable=False)
+    status = db.Column(db.String(1), nullable=False, default="A")
     lot_id = db.Column(db.Integer, db.ForeignKey("parking_lot.id"), nullable=False)
-    status = db.Column(db.String(20), default="available")
 
-    reservations = db.relationship("Reservation", backref="spot", lazy=True)
+    reservations = db.relationship("Reservations", backref="parking_spot", lazy=True)
 
 
-class Reservation(db.Model):
-    __tablename__ = "reservation"
-
-    id = db.Column(db.Integer, primary_key=True)
+class Reservations(BaseModel):
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     spot_id = db.Column(db.Integer, db.ForeignKey("parking_spot.id"), nullable=False)
     parking_time = db.Column(db.DateTime, nullable=False)
@@ -81,15 +69,3 @@ class Reservation(db.Model):
     date = db.Column(db.Date, default=lambda: datetime.now(timezone.utc))
     rating = db.Column(db.Integer)
     remarks = db.Column(db.String(200))
-
-
-class ParkingLog(db.Model):
-    __tablename__ = "parking_log"
-
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    reservation_id = db.Column(db.Integer, db.ForeignKey("reservation.id"))
-    action = db.Column(db.String(50))
-    timestamp = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-
-    reservation = db.relationship("Reservation", backref="logs")

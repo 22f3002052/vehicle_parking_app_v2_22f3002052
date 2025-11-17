@@ -1,24 +1,30 @@
 from flask import Flask
-from models import db, Admin
-
-app = Flask(__name__)
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///parking.db"
-app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.secret_key = "secretkey"
-
-db.init_app(app)
+from flask_security import datastore
+from config import LocalDevelopmentConfig
 
 
-@app.route("/")
-def home():
-    return "Test Run"
+def create_app():
+    app = Flask(__name__)
+    # configurations
+    app.config.from_object(LocalDevelopmentConfig)
+    # connection between flask and flask-sqlalchemy
+    from models import db, User, Role
+
+    db.init_app(app)
+    # flask security
+    from flask_security.datastore import SQLAlchemyUserDatastore
+    from extensions import security
+
+    datastore = SQLAlchemyUserDatastore(db, User, Role)
+    security.init_app(app, datastore=datastore)
+    app.datastore = datastore
+
+    with app.app_context():
+        db.create_all()
+    return app
 
 
-with app.app_context():
-    db.create_all()
+app = create_app()
 
-    if not Admin.query.first():
-        admin = Admin(username="admin", password="admin123")
-        db.session.add(admin)
-        db.session.commit()
-        print("Default admin created: username=admin, password=admin123")
+if __name__ == "__main__":
+    app.run()
