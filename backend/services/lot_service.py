@@ -1,0 +1,63 @@
+from models import db, ParkingLot
+from services.service_errors import ServiceError
+
+model = ParkingLot
+
+
+class LotService:
+
+    @staticmethod
+    def get_all():
+        return model.query.all()
+
+    @staticmethod
+    def get_by_id(id):
+        item = model.query.get(id)
+        if not item:
+            raise ServiceError("not found")
+        return item
+
+    @staticmethod
+    def create(data):
+        allowed_fields = {c.name for c in model.__table__.columns if c.name != "id"}
+
+        for key in data:
+            if key not in allowed_fields:
+                raise ServiceError(f"Invalid field: {key}")
+
+        filtered_data = {k: v for k, v in data.items() if k in allowed_fields}
+
+        item = model(**filtered_data)
+        db.session.add(item)
+        db.session.commit()
+        return item
+
+    @staticmethod
+    def delete(id):
+        item = model.query.get(id)
+        if not item:
+            raise ServiceError("not found")
+
+        db.session.delete(item)
+        db.session.commit()
+        return {"message": "item with {id} deleted successfully"}
+
+    @staticmethod
+    def update(data):
+        item = model.query.get(data.get("id"))
+        if not item:
+            raise ServiceError("not found")
+
+        allowed_fields = {c.name for c in model.__table__.columns if c.name != "id"}
+
+        for key, value in data.items():
+            if key == "id":
+                continue
+
+            if key not in allowed_fields:
+                raise ServiceError(f"Invalid field: {key}")
+
+            setattr(item, key, value)
+
+        db.session.commit()
+        return item

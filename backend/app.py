@@ -1,6 +1,7 @@
 from flask import Flask
 from flask_security import datastore
 from config import LocalDevelopmentConfig
+from resources import auth_bp, api, api_bp
 
 
 def create_app():
@@ -18,6 +19,13 @@ def create_app():
     datastore = SQLAlchemyUserDatastore(db, User, Role)
     security.init_app(app, datastore=datastore)
     app.datastore = datastore
+
+    # blueprint
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(api_bp)
+
+    # flask restful
+    # api.init_app(app)
 
     with app.app_context():
         db.create_all()
