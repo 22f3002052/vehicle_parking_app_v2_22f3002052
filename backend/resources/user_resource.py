@@ -3,7 +3,7 @@ from flask_restful import Resource, marshal, reqparse
 from services import UserService
 from .marshal_fields import user_fields
 from flask_security import current_user
-from flask_security.decorators import roles_required
+from flask_security.decorators import auth_required, roles_required
 
 parser = reqparse.RequestParser()
 parser.add_argument("name")
@@ -15,6 +15,7 @@ service = UserService
 
 # /api/lot/:id
 class UserResource(Resource):
+    # @auth_required()
     def get(self, id):
         if current_user.has_role("user") and current_user.id != id:
             return {"message": "not authorized"}, 401
@@ -56,7 +57,7 @@ class UserResource(Resource):
 
 # /api/lot -> get, post
 class UserListResource(Resource):
-    @roles_required("admin")
+    # @roles_required("admin")
     def get(self):
         items = service.get_all()
         return marshal(items, marshal_fields), 200

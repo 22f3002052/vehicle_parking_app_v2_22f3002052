@@ -81,14 +81,16 @@ class Reservation(BaseModel):
     parking_start = db.Column(db.DateTime, nullable=False)
     parking_end = db.Column(db.DateTime)
 
-    # Snapshot price — needed because admin can later change price in lot
+    duration_minutes = db.Column(db.Integer)
+
     price_at_booking = db.Column(db.Numeric(10, 2))
 
-    # Final cost after leaving
     total_cost = db.Column(db.Numeric(12, 2))
 
     vehicle_number = db.Column(db.String(20))
     booking_date = db.Column(db.Date, default=date.today)
+
+    status = db.Column(db.String(20), default="active", index=True)
 
     rating = db.Column(db.Integer)
     remarks = db.Column(db.String(200))

@@ -6,6 +6,8 @@ from .marshal_fields import lot_fields
 parser = reqparse.RequestParser()
 parser.add_argument("name")
 parser.add_argument("price_per_hour")
+parser.add_argument("address")
+parser.add_argument("pincode")
 parser.add_argument("max_spots")
 
 marshal_fields = lot_fields

@@ -18,6 +18,10 @@ class SpotService:
         return item
 
     @staticmethod
+    def get_by_lot_id(lot_id):
+        return model.query.filter_by(lot_id=lot_id).all()
+
+    @staticmethod
     def create(data):
         allowed_fields = {c.name for c in model.__table__.columns if c.name != "id"}
 

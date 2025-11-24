@@ -11,30 +11,43 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 def login():
     data = request.get_json()
 
-    email = data["email"]
-    password = data["password"]
+    email = data.get("email")
+    password = data.get("password")
 
     if not email or not password:
         return jsonify({"message": "invalid input"}), 400
 
-    user = User.query.filter_by(email=email).first_or_404()
+    user = User.query.filter_by(email=email).first()
+    if not user:
+        return jsonify({"message": "wrong email"}), 400
 
     if not verify_password(password, user.password):
         return jsonify({"message": "wrong password"}), 400
 
-    return jsonify({"id": user.id, "email": user.email, "name": user.name, "token": user.get_auth_token()}), 200
+    return (
+        jsonify(
+            {
+                "id": user.id,
+                "email": user.email,
+                "name": user.name,
+                "token": user.get_auth_token(),
+                "role": user.roles[0].name,
+            }
+        ),
+        201,
+    )
 
 
 @auth_bp.route("/register", methods=["POST"])
 def register():
     data = request.get_json()
 
-    name = data["name"]
-    email = data["email"]
-    password = data["password"]
-    role = data["role"]
+    name = data.get("name")
+    email = data.get("email")
+    password = data.get("password")
+    role = data.get("role")
 
-    if not name or not email or not password or not role in ["user"]:
+    if not name or not email or not password or role != "user":
         return jsonify({"message": "invalid inputs"}), 400
 
     datastore = current_app.datastore
@@ -48,7 +61,7 @@ def register():
     except:
         return {"message": "Error"}, 400
 
-    role = datastore.find_role(role)
+    role = datastore.find_role("user")
     user = datastore.find_user(email=email)
     datastore.add_role_to_user(user, role)
     try:
