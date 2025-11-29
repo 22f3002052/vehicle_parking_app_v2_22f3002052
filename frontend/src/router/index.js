@@ -3,6 +3,10 @@ import HomePage from "@/pages/HomePage.vue";
 import LoginPage from "@/pages/LoginPage.vue";
 import SignupPage from "@/pages/SignupPage.vue";
 import UserDashboard from "@/pages/user/UserDashboard.vue";
+import UserBookings from "@/pages/user/UserBookings.vue";
+import UserSummary from "@/pages/user/UserSummary.vue";
+import BookingPage from "@/pages/user/BookingPage.vue";
+import UserReportsPage from "@/pages/user/UserReportsPage.vue";
 import AdminDashboard from "@/pages/admin/AdminDashboard.vue";
 import ViewSpots from "@/pages/admin/ViewSpots.vue";
 import AddLot from "@/pages/admin/AddLot.vue";
@@ -19,6 +23,10 @@ const router = createRouter({
     { path: "/login", component: LoginPage },
     { path: "/signup", component: SignupPage },
     { path: "/user/dashboard", component: UserDashboard },
+    { path: "/user/bookings", component: UserBookings },
+    { path: "/user/summary", component: UserSummary },
+    { path: "/user/book/:id", component: BookingPage },
+    { path: "/user/reports", component: UserReportsPage },
     { path: "/admin/dashboard", component: AdminDashboard },
     { path: "/admin/lots/:id/spots", component: ViewSpots },
     { path: "/admin/add_lot", component: AddLot },

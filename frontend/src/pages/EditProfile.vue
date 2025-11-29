@@ -6,7 +6,7 @@
       <form @submit.prevent="updateProfile">
         <div v-if="isUser" class="mb-3">
           <label class="form-label">Full Name</label>
-          <input v-model="fullName" type="text" class="form-control" required />
+          <input v-model="name" type="text" class="form-control" required />
         </div>
 
         <div v-if="isUser" class="mb-3">
@@ -40,7 +40,7 @@ export default {
   name: "EditProfile",
   data() {
     return {
-      fullName: "",
+      name: "",
       email: "",
       password: "",
     };
@@ -62,7 +62,7 @@ export default {
         const payload = {};
 
         if (this.isUser) {
-          payload.full_name = this.fullName;
+          payload.full_name = this.name;
           payload.email = this.email;
         }
         if (this.password) {
@@ -90,7 +90,7 @@ export default {
   mounted() {
     if (this.isUser && this.userStore.user) {
       const { user } = this.userStore;
-      this.fullName = user.name || "";
+      this.name = user.name || "";
       this.email = user.email || "";
     }
   },

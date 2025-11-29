@@ -19,7 +19,7 @@ class SpotService:
 
     @staticmethod
     def get_by_lot_id(lot_id):
-        return model.query.filter_by(lot_id=lot_id).all()
+        return model.query.filter_by(lot_id=lot_id).order_by(model.spot_number).all()
 
     @staticmethod
     def create(data):

@@ -1,9 +1,9 @@
 from flask import request
 from flask_restful import Resource, marshal, reqparse
+from flask_security import current_user, auth_required, roles_required
+from extensions import cache
 from services import UserService
 from .marshal_fields import user_fields
-from flask_security import current_user
-from flask_security.decorators import auth_required, roles_required
 
 parser = reqparse.RequestParser()
 parser.add_argument("name")
@@ -13,15 +13,15 @@ marshal_fields = user_fields
 service = UserService
 
 
-# /api/lot/:id
 class UserResource(Resource):
-    # @auth_required()
+    @auth_required()
     def get(self, id):
         if current_user.has_role("user") and current_user.id != id:
             return {"message": "not authorized"}, 401
         item = service.get_by_id(id)
         return marshal(item, marshal_fields), 200
 
+    @auth_required()
     def put(self, id):
         if current_user.has_role("user") and current_user.id != id:
             return {"message": "not authorized"}, 401
@@ -34,6 +34,7 @@ class UserResource(Resource):
         item = service.update(args)
         return marshal(item, marshal_fields), 200
 
+    @auth_required()
     def delete(self, id):
         if current_user.has_role("user") and current_user.id != id:
             return {"message": "not authorized"}, 401
@@ -43,6 +44,7 @@ class UserResource(Resource):
         message = service.delete(id)
         return message, 200
 
+    @auth_required()
     def patch(self, id):
         if current_user.has_role("user") and current_user.id != id:
             return {"message": "not authorized"}, 401
@@ -55,9 +57,24 @@ class UserResource(Resource):
         return marshal(item, marshal_fields), 200
 
 
-# /api/lot -> get, post
 class UserListResource(Resource):
-    # @roles_required("admin")
+    @auth_required()
+    @roles_required("admin")
     def get(self):
         items = service.get_all()
         return marshal(items, marshal_fields), 200
+
+
+class UserStatsResource(Resource):
+    @auth_required()
+    @cache.cached(timeout=60)
+    def get(self, user_id):
+        # Users can only view their own stats, admins can view any user's stats
+        if current_user.has_role("user") and current_user.id != user_id:
+            return {"message": "not authorized"}, 401
+        
+        try:
+            stats = UserService.get_user_stats(user_id)
+            return stats, 200
+        except Exception as e:
+            return {"message": str(e)}, 400

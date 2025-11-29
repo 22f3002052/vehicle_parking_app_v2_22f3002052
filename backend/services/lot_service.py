@@ -68,10 +68,12 @@ class LotService:
             new_max = int(new_max)
 
             existing_spots = ParkingSpot.query.filter_by(lot_id=item.id).count()
-            occupied = ParkingSpot.query.filter_by(lot_id=item.id, status="O").count()
-
-            if new_max < occupied:
-                raise ServiceError(f"max_spots cannot be less than occupied spots ({occupied})")
+            
+            # Check if we are reducing spots below the highest occupied spot number
+            if new_max < existing_spots:
+                highest_occupied = ParkingSpot.query.filter_by(lot_id=item.id, status="O").order_by(ParkingSpot.spot_number.desc()).first()
+                if highest_occupied and highest_occupied.spot_number > new_max:
+                     raise ServiceError(f"Cannot reduce max_spots to {new_max}. Spot {highest_occupied.spot_number} is occupied.")
 
             if new_max > existing_spots:
                 for num in range(existing_spots + 1, new_max + 1):

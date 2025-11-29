@@ -22,6 +22,9 @@ user_fields = {
     "email": fields.String,
     "active": fields.Boolean,
     "created_at": fields.DateTime,
+    "phone": fields.String,
+    "address": fields.String,
+    "pincode": fields.String,
 }
 
 reservation_fields = {

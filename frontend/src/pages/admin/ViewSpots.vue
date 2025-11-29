@@ -18,7 +18,7 @@
       {{ error }}
     </div>
 
-    <div v-else class="row gy-4">
+    <div v-else class="row gy-3">
       <div
         v-if="spots.length === 0"
         class="col-12 text-center text-muted fs-5 py-5"
@@ -29,47 +29,34 @@
       <div
         v-for="spot in spots"
         :key="spot.id"
-        class="col-lg-3 col-md-4 col-sm-6"
+        class="col-xxl-2 col-xl-3 col-lg-3 col-md-4 col-sm-6"
       >
-        <div class="card h-100 shadow-sm spot-card">
-          <div class="card-body">
-            <h5 class="fw-bold">Spot #{{ spot.spot_number }}</h5>
-
-            <p class="text-muted small">
-              <i class="bi bi-signpost-split me-1"></i>
-              Status:
-              <span
-                :class="spot.status === 'A' ? 'text-success' : 'text-danger'"
-                class="fw-semibold"
-              >
-                {{ spot.status === "A" ? "Available" : "Occupied" }}
-              </span>
+        <div 
+          class="card h-100 shadow-sm spot-card text-center"
+          :class="spot.status === 'A' ? 'available-spot' : 'occupied-spot'"
+        >
+          <div class="card-body p-3">
+            <div class="spot-icon mb-2">
+              <i class="bi bi-car-front-fill fs-1"></i>
+            </div>
+            
+            <h5 class="fw-bold mb-2">{{ spot.spot_number }}</h5>
+            
+            <p class="small fw-semibold mb-0">
+              {{ spot.status === "A" ? "Available" : "Occupied" }}
             </p>
 
-            <div v-if="spot.active_reservation" class="occupied-box mt-3">
-              <p class="small mb-1">
-                <i class="bi bi-person-fill me-2"></i>
-                <strong>User:</strong>
-                {{ spot.active_reservation.user_name || "Unknown" }}
-              </p>
-
-              <p class="small mb-1">
-                <i class="bi bi-car-front-fill me-2"></i>
-                <strong>Vehicle:</strong>
-                {{ spot.active_reservation.vehicle_number }}
-              </p>
-
-              <!-- <p class="small mb-1"> -->
-              <!--   <i class="bi bi-clock-fill me-2"></i> -->
-              <!--   <strong>Start:</strong> -->
-              <!--   {{ formatDate(spot.active_reservation.parking_start) }} -->
-              <!-- </p> -->
-
-              <p class="small mb-1">
-                <i class="bi bi-hash me-2"></i>
-                <strong>Reservation ID:</strong>
-                {{ spot.active_reservation.id }}
-              </p>
+            <div v-if="spot.status === 'O' && spot.active_reservation" class="occupied-details mt-2 pt-2 border-top">
+              <div class="small text-start">
+                <div class="mb-1 text-truncate">
+                  <i class="bi bi-person-fill me-1"></i>
+                  <span>{{ spot.active_reservation.user_name || "Unknown" }}</span>
+                </div>
+                <div class="text-truncate">
+                  <i class="bi bi-123 me-1"></i>
+                  <span>{{ spot.active_reservation.vehicle_number || "N/A" }}</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -117,11 +104,6 @@ export default {
           this.loading = false;
         });
     },
-
-    formatDate(date) {
-      if (!date) return "N/A";
-      return new Date(date).toLocaleString();
-    },
   },
 };
 </script>
@@ -129,17 +111,50 @@ export default {
 <style scoped>
 .spot-card {
   border-radius: 0.75rem;
-  border: 1px solid #e9ecef;
-  transition: 0.2s ease;
+  transition: all 0.3s ease;
+  border-width: 2px;
 }
+
 .spot-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
-.occupied-box {
-  background: #fff3cd;
-  border: 1px solid #ffecb5;
-  border-radius: 8px;
-  padding: 10px;
+
+/* Available spots - green gradient */
+.available-spot {
+  background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+  border-color: #28a745;
+}
+
+.available-spot .spot-icon {
+  color: #28a745;
+}
+
+.available-spot h5,
+.available-spot p {
+  color: #155724;
+}
+
+/* Occupied spots - red gradient */
+.occupied-spot {
+  background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+  border-color: #dc3545;
+}
+
+.occupied-spot .spot-icon {
+  color: #dc3545;
+}
+
+.occupied-spot h5,
+.occupied-spot p {
+  color: #721c24;
+}
+
+.occupied-details {
+  border-top-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+.occupied-details i {
+  color: #6c757d;
 }
 </style>

@@ -29,7 +29,7 @@ with app.app_context():
     db.session.commit()
 
     admin = User(
-        name="Admin User",
+        name="Admin",
         email="admin@gmail.com",
         password=hash_password("admin"),
         fs_uniquifier=str(uuid.uuid4()),
@@ -78,7 +78,6 @@ with app.app_context():
         db.session.flush()
 
         spots = [ParkingSpot(spot_number=i + 1, status="A", lot_id=lot.id) for i in range(max_spots)]
-
         parking_spots_all.extend(spots)
         db.session.add_all(spots)
 
@@ -86,18 +85,51 @@ with app.app_context():
 
     now = datetime.now(timezone.utc)
     reservations = []
+    users_with_active = set()  # Track users with active reservations
+    next_spot_index = 0  # Track next available spot for sequential allocation
 
     for user in users:
+        # Determine if this user should have an active reservation
+        should_have_active = random.random() < 0.1  # 10% of users have active reservation
+        
         for _ in range(random.randint(5, 10)):
-            spot = random.choice(parking_spots_all)
-
-            start = random_datetime(now - timedelta(days=180), now - timedelta(days=1))
-            duration_hours = random.randint(1, 8)
-            end = start + timedelta(hours=duration_hours)
-
-            price = spot.parking_lot.price_per_hour
-            total_cost = duration_hours * float(price)
-            duration_minutes = duration_hours * 60
+            # Find available spot for active reservations - SEQUENTIAL, not random
+            if should_have_active and user.id not in users_with_active:
+                # Find FIRST available spot (sequential allocation)
+                available_spots = [s for s in parking_spots_all if s.status == "A"]
+                if available_spots:
+                    # Take the FIRST available spot, not random
+                    spot = available_spots[0]
+                    spot.status = "O"  # Mark as occupied
+                    users_with_active.add(user.id)
+                    
+                    start = random_datetime(now - timedelta(days=7), now - timedelta(hours=1))
+                    end = None
+                    duration_minutes = None
+                    total_cost = None
+                    price = spot.parking_lot.price_per_hour
+                    status = "active"
+                    should_have_active = False  # Only one active per user
+                else:
+                    # No available spots, create completed
+                    spot = random.choice(parking_spots_all)
+                    duration_hours = random.randint(1, 8)
+                    start = random_datetime(now - timedelta(days=180), now - timedelta(days=1))
+                    end = start + timedelta(hours=duration_hours)
+                    price = spot.parking_lot.price_per_hour
+                    duration_minutes = duration_hours * 60
+                    total_cost = duration_hours * float(price)
+                    status = "completed"
+            else:
+                # Create completed reservation (can be any spot)
+                spot = random.choice(parking_spots_all)
+                duration_hours = random.randint(1, 8)
+                start = random_datetime(now - timedelta(days=180), now - timedelta(days=1))
+                end = start + timedelta(hours=duration_hours)
+                price = spot.parking_lot.price_per_hour
+                duration_minutes = duration_hours * 60
+                total_cost = duration_hours * float(price)
+                status = "completed"
 
             reservation = Reservation(
                 user_id=user.id,
@@ -109,11 +141,20 @@ with app.app_context():
                 total_cost=total_cost,
                 vehicle_number=fake.license_plate(),
                 booking_date=start.date(),
-                rating=random.randint(3, 5),
-                remarks=random.choice(["Good", "Smooth", "Fast service", ""]),
+                status=status,
+                rating=random.randint(3, 5) if status == "completed" else None,
+                remarks=random.choice(["Good", "Smooth", "Fast service", ""]) if status == "completed" else None,
             )
 
             reservations.append(reservation)
 
     db.session.add_all(reservations)
     db.session.commit()
+
+    print(f"✅ Seeded database:")
+    print(f"  - 1 Admin user (admin@gmail.com / admin)")
+    print(f"  - 50 Regular users")
+    print(f"  - 3 Parking lots with {sum([x[4] for x in lot_data])} spots")
+    print(f"  - {len(reservations)} reservations")
+    print(f"  - {len(users_with_active)} active reservations")
+    print(f"  - Occupied spots are sequential (first-come-first-serve)")

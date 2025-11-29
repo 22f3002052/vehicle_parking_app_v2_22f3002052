@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auth Debug</title>
+</head>
+<body>
+    <h1>Authentication Debug</h1>
+    <div id="output"></div>
+    <script>
+        const output = document.getElementById('output');
+        
+        const token = localStorage.getItem('access_token');
+        const user = localStorage.getItem('user');
+        const authToken = localStorage.getItem('authToken');
+        const userRole = localStorage.getItem('userRole');
+        
+        output.innerHTML = `
+            <h2>LocalStorage Contents:</h2>
+            <p><strong>access_token:</strong> ${token || 'NOT SET'}</p>
+            <p><strong>user:</strong> ${user || 'NOT SET'}</p>
+            <p><strong>authToken (old):</strong> ${authToken || 'NOT SET'}</p>
+            <p><strong>userRole (old):</strong> ${userRole || 'NOT SET'}</p>
+            
+            <h2>Parsed User:</h2>
+            <pre>${user ? JSON.stringify(JSON.parse(user), null, 2) : 'No user data'}</pre>
+        `;
+    </script>
+</body>
+</html>

@@ -21,6 +21,11 @@ class User(BaseModel, UserMixin):
     name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(120), nullable=False, unique=True)
     password = db.Column(db.String(255), nullable=False)
+    
+    # Profile fields
+    phone = db.Column(db.String(20))
+    address = db.Column(db.String(255))
+    pincode = db.Column(db.String(10))
 
     # Flask-Security fields
     fs_uniquifier = db.Column(db.String(255), unique=True, nullable=False)
@@ -83,14 +88,15 @@ class Reservation(BaseModel):
 
     duration_minutes = db.Column(db.Integer)
 
+    # Snapshot price — needed because admin can later change price in lot
     price_at_booking = db.Column(db.Numeric(10, 2))
 
+    # Final cost after leaving
     total_cost = db.Column(db.Numeric(12, 2))
 
     vehicle_number = db.Column(db.String(20))
     booking_date = db.Column(db.Date, default=date.today)
 
     status = db.Column(db.String(20), default="active", index=True)
-
     rating = db.Column(db.Integer)
     remarks = db.Column(db.String(200))

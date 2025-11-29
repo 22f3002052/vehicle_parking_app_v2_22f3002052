@@ -24,7 +24,7 @@
           </li>
 
           <li class="nav-item" v-if="isAuthenticated && role === 'user'">
-            <router-link class="nav-link" to="/user/parking"
+            <router-link class="nav-link" to="/user/bookings"
               >Parking History</router-link
             >
           </li>
@@ -72,46 +72,14 @@
           </template>
 
           <template v-else>
-            <li class="nav-item dropdown">
-              <a
-                class="nav-link dropdown-toggle d-flex align-items-center"
-                href="#"
-                id="accountMenu"
-                role="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              >
-                <span
-                  class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center me-2"
-                  :style="{ width: '36px', height: '36px', fontSize: '0.9rem' }"
-                >
-                  {{ userInitial }}
-                </span>
-                <span class="small">{{ displayName }}</span>
-              </a>
-
-              <ul
-                class="dropdown-menu dropdown-menu-end"
-                aria-labelledby="accountMenu"
-              >
-                <li>
-                  <router-link class="dropdown-item" to="/profile"
-                    >Profile</router-link
-                  >
-                </li>
-                <li><hr class="dropdown-divider" /></li>
-                <li>
-                  <button
-                    class="dropdown-item text-danger"
-                    @click.prevent="handleLogout"
-                  >
-                    Logout
-                  </button>
-                </li>
-              </ul>
-            </li>
+            
           </template>
         </ul>
+        <div class="d-flex align-items-center ms-3" v-if="isAuthenticated">
+            <button class="btn btn-outline-danger btn-sm" @click="handleLogout">
+                <i class="bi bi-box-arrow-right me-1"></i>Logout
+            </button>
+        </div>
       </div>
     </div>
   </nav>
@@ -150,8 +118,6 @@ export default {
   methods: {
     handleLogout() {
       this.userStore.logout();
-      localStorage.removeItem("authToken");
-      localStorage.removeItem("userRole");
       this.$router.push("/login");
     },
   },

@@ -32,7 +32,7 @@ const api = {
         let bodyText = null;
         try {
           bodyText = await response.text();
-        } catch (e) {}
+        } catch (e) { }
         const message = bodyText
           ? `${response.status} - ${bodyText}`
           : `HTTP error! status: ${response.status}`;
@@ -42,6 +42,10 @@ const api = {
       }
 
       if (response.status === 204) return null;
+      if (options.responseType === 'blob') {
+        return response.blob();
+      }
+
       const text = await response.text();
       if (!text) return null;
       try {
