@@ -22,7 +22,6 @@ class QuickBookResource(Resource):
         if not lot_id or not user_id:
             return {"message": "lot_id and user_id required"}, 400
 
-        # Users can only book for themselves, admins can book for anyone
         if current_user.has_role("user") and current_user.id != user_id:
             return {"message": "not authorized"}, 401
 
@@ -71,7 +70,6 @@ class StartReservationResource(Resource):
         data = parser.parse_args()
         user_id = data.get("user_id")
 
-        # Users can only book for themselves, admins can book for anyone
         if current_user.has_role("user") and current_user.id != int(user_id):
             return {"message": "not authorized"}, 401
 
@@ -90,7 +88,6 @@ class StartReservationResource(Resource):
 class EndReservationResource(Resource):
     @auth_required()
     def post(self, id):
-        # Check if user owns this reservation or is admin
         reservation = ReservationService.get_reservation_by_id(id)
         if not reservation:
             return {"message": "reservation not found"}, 404
@@ -110,7 +107,6 @@ class EndReservationResource(Resource):
 class UserReservationsResource(Resource):
     @auth_required()
     def get(self, user_id):
-        # Users can only view their own reservations, admins can view any user's reservations
         if current_user.has_role("user") and current_user.id != user_id:
             return {"message": "not authorized"}, 401
 

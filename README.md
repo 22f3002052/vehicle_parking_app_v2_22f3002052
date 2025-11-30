@@ -53,10 +53,9 @@ A comprehensive parking management system built with Flask backend and Vue.js fr
 
 ## Installation & Setup
 
-### 1. Clone the Repository
+### 1. Download the zip of the project
 ```bash
-git clone <repository-url>
-cd Project
+cd vehicle-parking-app-v2-22f3002052-main
 ```
 
 ### 2. Backend Setup
@@ -265,11 +264,3 @@ Cache is automatically invalidated on data modifications.
 - Backend API runs on port **5000**
 - Redis runs on port **6379**
 - MailHog SMTP on port **1025**, Web UI on **8025**
-
-## License
-
-[Add your license here]
-
-## Contributors
-
-[Add contributors here]

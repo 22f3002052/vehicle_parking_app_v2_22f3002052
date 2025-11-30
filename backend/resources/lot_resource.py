@@ -16,7 +16,6 @@ marshal_fields = lot_fields
 service = LotService
 
 
-# /api/lot/:id
 class LotResource(Resource):
     @auth_required()
     @cache.cached(timeout=300)
@@ -60,7 +59,6 @@ class LotResource(Resource):
         return marshal(item, marshal_fields), 200
 
 
-# /api/lot -> get, post
 class LotListResource(Resource):
     @auth_required()
     @cache.cached(timeout=300)

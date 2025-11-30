@@ -89,16 +89,12 @@ with app.app_context():
     next_spot_index = 0  # Track next available spot for sequential allocation
 
     for user in users:
-        # Determine if this user should have an active reservation
         should_have_active = random.random() < 0.1  # 10% of users have active reservation
         
         for _ in range(random.randint(5, 10)):
-            # Find available spot for active reservations - SEQUENTIAL, not random
             if should_have_active and user.id not in users_with_active:
-                # Find FIRST available spot (sequential allocation)
                 available_spots = [s for s in parking_spots_all if s.status == "A"]
                 if available_spots:
-                    # Take the FIRST available spot, not random
                     spot = available_spots[0]
                     spot.status = "O"  # Mark as occupied
                     users_with_active.add(user.id)
@@ -111,7 +107,6 @@ with app.app_context():
                     status = "active"
                     should_have_active = False  # Only one active per user
                 else:
-                    # No available spots, create completed
                     spot = random.choice(parking_spots_all)
                     duration_hours = random.randint(1, 8)
                     start = random_datetime(now - timedelta(days=180), now - timedelta(days=1))
@@ -121,7 +116,6 @@ with app.app_context():
                     total_cost = duration_hours * float(price)
                     status = "completed"
             else:
-                # Create completed reservation (can be any spot)
                 spot = random.choice(parking_spots_all)
                 duration_hours = random.randint(1, 8)
                 start = random_datetime(now - timedelta(days=180), now - timedelta(days=1))

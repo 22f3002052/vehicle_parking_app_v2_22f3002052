@@ -69,7 +69,6 @@ class LotService:
 
             existing_spots = ParkingSpot.query.filter_by(lot_id=item.id).count()
             
-            # Check if we are reducing spots below the highest occupied spot number
             if new_max < existing_spots:
                 highest_occupied = ParkingSpot.query.filter_by(lot_id=item.id, status="O").order_by(ParkingSpot.spot_number.desc()).first()
                 if highest_occupied and highest_occupied.spot_number > new_max:

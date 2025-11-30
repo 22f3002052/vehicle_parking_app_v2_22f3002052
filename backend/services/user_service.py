@@ -68,17 +68,14 @@ class UserService:
         from sqlalchemy import func
         from datetime import timedelta
 
-        # Total Bookings
         total_bookings = Reservation.query.filter_by(user_id=user_id).count()
 
-        # Total Spending (only completed)
         total_spending = (
             db.session.query(func.coalesce(func.sum(Reservation.total_cost), 0))
             .filter(Reservation.user_id == user_id, Reservation.status == "completed")
             .scalar()
         )
 
-        # Active Reservation
         active_res = Reservation.query.filter_by(user_id=user_id, status="active").first()
         active_data = None
         if active_res:
@@ -90,7 +87,6 @@ class UserService:
                 "vehicle_number": active_res.vehicle_number,
             }
 
-        # Daily spending for the last 30 days (for charts)
         from datetime import datetime, timezone
 
         thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
@@ -114,7 +110,6 @@ class UserService:
             for row in daily_spending_query
         ]
 
-        # Spending by Lot
         spending_by_lot_query = (
             db.session.query(ParkingLot.name, func.sum(Reservation.total_cost).label("spending"))
             .join(ParkingSpot, Reservation.spot_id == ParkingSpot.id)

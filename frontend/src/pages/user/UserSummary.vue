@@ -147,22 +147,10 @@ export default {
 
         const interval = setInterval(async () => {
           try {
-            // Check status
             const statusRes = await api.get(`/export/csv/${task_id}`);
             
-            // If statusRes is a Blob, it means the file is ready (API returns file on success)
-            // But api.get without responseType: 'blob' might return it as string or try to parse JSON.
-            // My API returns 202 JSON if pending.
             
             if (statusRes.state === 'SUCCESS' || (statusRes instanceof Blob) || typeof statusRes === 'string') {
-               // If it's SUCCESS (JSON) or actual file content, we proceed to download.
-               // Note: My API returns the file content directly on success, not JSON with state='SUCCESS'.
-               // So statusRes will be the file content (string) or Blob if configured.
-               // However, to be safe and avoid downloading large files during polling, 
-               // I should probably have a separate status endpoint. 
-               // But given current implementation:
-               // If statusRes has 'state' property, it is likely PENDING or FAILURE.
-               // If it doesn't, it's likely the file content (SUCCESS).
                
                if (statusRes.state && statusRes.state !== 'SUCCESS') {
                    if (statusRes.state === 'FAILURE') {
@@ -170,14 +158,11 @@ export default {
                        this.exporting_csv = false;
                        alert('Export failed: ' + statusRes.status);
                    }
-                   // If PENDING, continue polling
                    return;
                }
                
-               // If we are here, it means it's likely SUCCESS (file content received or state=SUCCESS)
                clearInterval(interval);
                
-               // Now download properly as Blob
                const fileBlob = await api.get(`/export/csv/${task_id}`, { responseType: 'blob' });
                const url = window.URL.createObjectURL(fileBlob);
                const link = document.createElement('a');
@@ -191,14 +176,9 @@ export default {
                alert("CSV downloaded successfully!");
             }
           } catch (e) {
-             // If api.get fails, it might be because it returned a file and we tried to parse it as JSON?
-             // But api.js returns text if JSON parse fails.
-             // So it might return the CSV string.
-             // In that case, we consider it success.
              console.log("Polling response might be file content", e);
              
              clearInterval(interval);
-             // Try to download
              try {
                  const fileBlob = await api.get(`/export/csv/${task_id}`, { responseType: 'blob' });
                  const url = window.URL.createObjectURL(fileBlob);

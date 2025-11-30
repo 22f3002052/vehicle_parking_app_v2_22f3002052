@@ -14,7 +14,6 @@ class UserProfileResource(Resource):
         data = request.get_json() or {}
         user = current_user._get_current_object()
 
-        # Allow updating these fields
         if "full_name" in data:
             user.name = data["full_name"]
         if "email" in data:

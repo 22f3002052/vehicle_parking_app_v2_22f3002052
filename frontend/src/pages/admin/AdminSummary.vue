@@ -254,7 +254,6 @@ export default {
                return;
             }
             
-            // Success (file content or state=SUCCESS)
             clearInterval(interval);
             
             const fileBlob = await api.get(`/export/csv/${task_id}`, { responseType: 'blob' });
@@ -270,7 +269,6 @@ export default {
             alert("CSV downloaded successfully!");
             
           } catch (e) {
-            // Fallback if polling returns file content and throws error (though api.js handles it now)
              console.log("Polling response might be file content", e);
              clearInterval(interval);
              try {

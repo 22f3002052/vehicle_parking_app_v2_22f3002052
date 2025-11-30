@@ -8,7 +8,6 @@ from services.service_errors import ServiceError
 class ReservationService:
     @staticmethod
     def quick_book(lot_id, user_id, vehicle_number=None):
-        # Check if user already has an active reservation
         existing_active = Reservation.query.filter_by(user_id=user_id, status="active").first()
         if existing_active:
             raise ServiceError("You already have an active booking. Please release it before booking a new spot.")
@@ -17,7 +16,6 @@ class ReservationService:
         if not lot:
             raise ServiceError("lot not found")
 
-        # Find first available spot
         spot = ParkingSpot.query.filter_by(lot_id=lot_id, status="A").order_by(ParkingSpot.spot_number).first()
         if not spot:
             raise ServiceError("no available spots")
@@ -129,12 +127,10 @@ class ReservationService:
         if reservation.status != "active":
             raise ServiceError("only active reservations can be cancelled")
 
-        # Set reservation status to cancelled
         reservation.status = "cancelled"
         reservation.parking_end = datetime.now(timezone.utc)
         reservation.total_cost = 0  # No charge for cancelled reservations
 
-        # Free up the parking spot
         spot = reservation.parking_spot
         if spot:
             spot.status = "A"
@@ -144,4 +140,3 @@ class ReservationService:
         db.session.commit()
 
         return reservation
-

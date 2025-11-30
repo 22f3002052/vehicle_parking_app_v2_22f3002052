@@ -1,23 +1,31 @@
 import smtplib
-from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 
 
-SMTP_SERVER = "localhost"
-SMTP_PORT = 1025
-SENDER_EMAIL = "parkingsupport@gmail.com"
-SENDER_PASSWORD = ""
+def send_email(to_address: str, subject: str, html_content: str, from_address: str = 'parkingsupport@gmail.com'):
+    """Send an email via local MailHog SMTP server.
 
+    Args:
+        to_address: Recipient email address.
+        subject: Email subject.
+        html_content: HTML body of the email.
+        from_address: Sender email address.
+    """
+    smtp_host = 'localhost'
+    smtp_port = 1025
 
-def send_email(to, subject, content):
+    msg = MIMEMultipart('alternative')
+    msg['Subject'] = subject
+    msg['From'] = from_address
+    msg['To'] = to_address
 
-    msg = MIMEMultipart()
-    msg["To"] = to
-    msg["Subject"] = subject
-    msg["From"] = SENDER_EMAIL
+    part = MIMEText(html_content, 'html')
+    msg.attach(part)
 
-    msg.attach(MIMEText(content, "html"))
-
-    with smtplib.SMTP(host=SMTP_SERVER, port=SMTP_PORT) as client:
-        client.send_message(msg)
-        client.quit()
+    try:
+        with smtplib.SMTP(smtp_host, smtp_port) as server:
+            server.sendmail(from_address, [to_address], msg.as_string())
+        print(f"Email sent to {to_address} with subject '{subject}'")
+    except Exception as e:
+        print(f"Failed to send email to {to_address}: {e}")

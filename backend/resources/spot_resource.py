@@ -31,7 +31,6 @@ def attach_active_reservation(spot):
     return spot
 
 
-# /api/lot/:id
 class SpotResource(Resource):
     @auth_required()
     @cache.cached(timeout=120)

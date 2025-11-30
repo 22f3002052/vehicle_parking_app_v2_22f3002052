@@ -69,7 +69,6 @@ class UserStatsResource(Resource):
     @auth_required()
     @cache.cached(timeout=60)
     def get(self, user_id):
-        # Users can only view their own stats, admins can view any user's stats
         if current_user.has_role("user") and current_user.id != user_id:
             return {"message": "not authorized"}, 401
         

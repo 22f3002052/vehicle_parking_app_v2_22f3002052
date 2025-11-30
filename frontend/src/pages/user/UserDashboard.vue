@@ -115,13 +115,6 @@ export default {
     },
     async bookLot(id) {
       try {
-        // We redirect to the booking page instead of direct API call
-        // The user's code had a direct call but then redirected to /user/my-booking
-        // But we have a BookingPage at /user/book/:id
-        // I should probably redirect to the booking page first to let them enter details
-        // The user's provided code does: await api.post("/reservation/quick-book", { lot_id: id });
-        // But quick-book requires vehicle number which isn't in this UI.
-        // So I should redirect to the booking page.
         
         this.$router.push(`/user/book/${id}`);
       } catch (err) {

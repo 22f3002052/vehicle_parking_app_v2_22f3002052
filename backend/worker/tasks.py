@@ -3,12 +3,10 @@ import pyexcel
 import os
 from datetime import datetime, timedelta, timezone
 
-# Import models
 from models import Reservation, ParkingLot, ParkingSpot, User
 
-# Email utilities
 from worker.mail_service import send_email
-from utils.templates import create_html_reminder, create_html_report
+from worker.templates import create_html_reminder, create_html_report
 
 @shared_task(ignore_result=False)
 def create_csv(user_id=None, report_type=None):
@@ -22,7 +20,6 @@ def create_csv(user_id=None, report_type=None):
     filepath = os.path.join(directory, filename)
 
     if user_id:
-        # User Parking History
         reservations = Reservation.query.filter_by(user_id=user_id).all()
         data = []
         for r in reservations:
@@ -41,11 +38,9 @@ def create_csv(user_id=None, report_type=None):
             })
         pyexcel.save_as(records=data, dest_file_name=filepath)
     elif report_type == 'admin_lots':
-        # Admin Lots Report
         lots = ParkingLot.query.all()
         data = []
         for lot in lots:
-            # Assuming status 'A' means Available
             available = sum(1 for spot in lot.parking_spots if spot.status == 'A')
             data.append({
                 'ID': lot.id,
@@ -69,14 +64,9 @@ def daily_reminders():
     utc_now = datetime.now(timezone.utc)
     today_start = utc_now.replace(hour=0, minute=0, second=0, microsecond=0)
     
-    # Bookings that started today
     bookings_today = Reservation.query.filter(Reservation.parking_start >= today_start).all()
     users_booked_ids = {b.user_id for b in bookings_today}
     
-    # Get all users with 'user' role
-    # Since we can't easily join in the query without importing Role and UserRoles, 
-    # we'll iterate or join if possible. Let's try a simpler approach if models are available.
-    # Assuming User has 'roles' relationship.
     all_users = User.query.all()
     
     for user in all_users:
@@ -90,9 +80,7 @@ def monthly_report():
     """Generate and email a monthly activity report to each user."""
     now = datetime.now()
     first_day_this_month = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    # End of last month
     last_month_end = first_day_this_month - timedelta(seconds=1)
-    # First day of last month
     first_day_last_month = (first_day_this_month - timedelta(days=1)).replace(day=1)
     
     all_users = User.query.all()
@@ -112,10 +100,8 @@ def monthly_report():
             
         total_spent = sum(o.total_cost or 0 for o in orders)
         
-        # Calculate most used lot
         lot_counts = {}
         for o in orders:
-            # Safely access lot name
             lot_name = "Unknown"
             if o.parking_spot and o.parking_spot.parking_lot:
                 lot_name = o.parking_spot.parking_lot.name

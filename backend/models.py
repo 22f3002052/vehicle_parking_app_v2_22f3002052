@@ -22,19 +22,15 @@ class User(BaseModel, UserMixin):
     email = db.Column(db.String(120), nullable=False, unique=True)
     password = db.Column(db.String(255), nullable=False)
     
-    # Profile fields
     phone = db.Column(db.String(20))
     address = db.Column(db.String(255))
     pincode = db.Column(db.String(10))
 
-    # Flask-Security fields
     fs_uniquifier = db.Column(db.String(255), unique=True, nullable=False)
     active = db.Column(db.Boolean, default=True)
 
-    # Role relationship (many-to-many)
     roles = db.relationship("Role", secondary="user_roles", backref=db.backref("bearers", lazy="dynamic"))
 
-    # Relationship: user → reservations
     reservations = db.relationship("Reservation", backref="user", lazy="dynamic")
 
 
@@ -71,7 +67,6 @@ class ParkingSpot(BaseModel):
     status = db.Column(db.String(1), nullable=False, default="A", index=True)
     lot_id = db.Column(db.Integer, db.ForeignKey("parking_lot.id"), nullable=False)
 
-    # Ensure no duplicate spot_number inside a lot
     __table_args__ = (db.UniqueConstraint("spot_number", "lot_id", name="uq_spot_per_lot"),)
 
     reservations = db.relationship("Reservation", backref="parking_spot", lazy="dynamic")
@@ -88,10 +83,8 @@ class Reservation(BaseModel):
 
     duration_minutes = db.Column(db.Integer)
 
-    # Snapshot price — needed because admin can later change price in lot
     price_at_booking = db.Column(db.Numeric(10, 2))
 
-    # Final cost after leaving
     total_cost = db.Column(db.Numeric(12, 2))
 
     vehicle_number = db.Column(db.String(20))

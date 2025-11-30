@@ -17,9 +17,7 @@ class ExportCSV(Resource):
         data = request.get_json() or {}
         report_type = data.get('report_type')
         
-        # If user is requesting their own history
         if not report_type:
-            # Default to user history if no type specified
             task = create_csv.delay(user_id=current_user.id)
         elif report_type == 'admin_lots':
             if not current_user.has_role('admin'):
